@@ -2,7 +2,6 @@
 package k8client
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,28 +11,26 @@ import (
 	"k8s.io/client-go/util/homedir"
 )
 
-func (k KAdmin) Connect() *kubernetes.Clientset {
-	var defaultKubeconfig string
-	if env := os.Getenv("KUBECONFIG"); env != "" {
-		defaultKubeconfig = env
-	} else if home := homedir.HomeDir(); home != "" {
-		defaultKubeconfig = filepath.Join(home, ".kube", "config")
+func NewKAdmin(kubeconfigPath string) (*KAdmin, error) {
+	if kubeconfigPath == "" {
+		if env := os.Getenv("KUBECONFIG"); env != "" {
+			kubeconfigPath = env
+		} else if home := homedir.HomeDir(); home != "" {
+			kubeconfigPath = filepath.Join(home, ".kube", "config")
+		}
 	}
 
-	kubeconfig := flag.String("kubeconfig", defaultKubeconfig, "absolute path to the kubeconfig file")
-	flag.Parse()
-
-	config, err := clientcmd.BuildConfigFromFlags("", *kubeconfig)
+	config, err := clientcmd.BuildConfigFromFlags("", kubeconfigPath)
 	if err != nil {
-		fmt.Printf("Error building kubeconfig: %v\n", err)
-		os.Exit(1)
+		return nil, fmt.Errorf("building kubeconfig failed: %w", err)
 	}
 
 	clientset, err := kubernetes.NewForConfig(config)
 	if err != nil {
-		fmt.Printf("Error creating clientset: %v\n", err)
-		os.Exit(1)
+		return nil, fmt.Errorf("creating clientset failed: %w", err)
 	}
 
-	return clientset
+	return &KAdmin{
+		Clientset: clientset,
+	}, nil
 }

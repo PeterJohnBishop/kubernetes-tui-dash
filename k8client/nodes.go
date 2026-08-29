@@ -6,12 +6,11 @@ import (
 
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/client-go/kubernetes"
 )
 
 // ListAllNodes retrievesw all cluster nodes
-func (k KAdmin) ListAllNodes(clientset *kubernetes.Clientset) (*v1.NodeList, error) {
-	nodes, err := clientset.CoreV1().Nodes().List(
+func (k *KAdmin) ListAllNodes() (*v1.NodeList, error) {
+	nodes, err := k.Clientset.CoreV1().Nodes().List(
 		context.TODO(),
 		metav1.ListOptions{},
 	)
@@ -22,8 +21,8 @@ func (k KAdmin) ListAllNodes(clientset *kubernetes.Clientset) (*v1.NodeList, err
 }
 
 // GetNode retrieves a specific Node by name
-func (k KAdmin) GetNode(clientset *kubernetes.Clientset, name string) (*v1.Node, error) {
-	node, err := clientset.CoreV1().Nodes().Get(
+func (k *KAdmin) GetNode(name string) (*v1.Node, error) {
+	node, err := k.Clientset.CoreV1().Nodes().Get(
 		context.TODO(),
 		name,
 		metav1.GetOptions{},

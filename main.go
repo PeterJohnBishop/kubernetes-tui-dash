@@ -2,20 +2,24 @@ package main
 
 import (
 	"fmt"
+	"os"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/peterjohnbishop/kubernetes-tui-dash/k8client"
+	"github.com/peterjohnbishop/kubernetes-tui-dash/tui"
 )
 
 func main() {
-	k := &k8client.KAdmin{}
-
-	clientset := k.Connect()
-
-	nodes, err := k.ListAllNodes(clientset)
+	admin, err := k8client.NewKAdmin("")
 	if err != nil {
-		fmt.Printf("error fetching cluster nodes: %s", err.Error())
+		fmt.Fprintf(os.Stderr, "Initialization error: %v\n", err)
+		os.Exit(1)
 	}
-	for _, n := range nodes.Items {
-		fmt.Printf("Node %s\n", n.Name)
+
+	// Pass the non-nil admin pointer to your Dashboard constructor
+	p := tea.NewProgram(tui.InitialDashboard(admin))
+	if _, err := p.Run(); err != nil {
+		fmt.Fprintf(os.Stderr, "TUI error: %v\n", err)
+		os.Exit(1)
 	}
 }

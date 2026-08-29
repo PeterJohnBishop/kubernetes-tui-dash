@@ -1,3 +1,7 @@
 package k8client
 
-type KAdmin struct{}
+import "k8s.io/client-go/kubernetes"
+
+type KAdmin struct {
+	Clientset *kubernetes.Clientset
+}

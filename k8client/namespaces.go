@@ -6,12 +6,11 @@ import (
 
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/client-go/kubernetes"
 )
 
 // ListAllNamespaces retrieves all namespaces in the cluster
-func (k KAdmin) ListAllNamespaces(clientset *kubernetes.Clientset) (*v1.NamespaceList, error) {
-	namespaces, err := clientset.CoreV1().Namespaces().List(
+func (k *KAdmin) ListAllNamespaces() (*v1.NamespaceList, error) {
+	namespaces, err := k.Clientset.CoreV1().Namespaces().List(
 		context.TODO(),
 		metav1.ListOptions{},
 	)
@@ -22,8 +21,8 @@ func (k KAdmin) ListAllNamespaces(clientset *kubernetes.Clientset) (*v1.Namespac
 }
 
 // GetNamespace retrieves a specific Namespace by name
-func (k KAdmin) GetNamespace(clientset *kubernetes.Clientset, name string) (*v1.Namespace, error) {
-	namespace, err := clientset.CoreV1().Namespaces().Get(
+func (k *KAdmin) GetNamespace(name string) (*v1.Namespace, error) {
+	namespace, err := k.Clientset.CoreV1().Namespaces().Get(
 		context.TODO(),
 		name,
 		metav1.GetOptions{},
