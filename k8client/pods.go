@@ -21,3 +21,16 @@ func (k KAdmin) ListAllPods(clientset *kubernetes.Clientset) (*v1.PodList, error
 
 	return pods, nil
 }
+
+// GetPod retrieves a specific Node by name
+func (k KAdmin) GetPod(clientset *kubernetes.Clientset, namespace, name string) (*v1.Pod, error) {
+	pod, err := clientset.CoreV1().Pods(namespace).Get(
+		context.TODO(),
+		name,
+		metav1.GetOptions{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get pod: %w", err)
+	}
+	return pod, nil
+}

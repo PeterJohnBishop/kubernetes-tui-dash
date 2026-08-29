@@ -20,3 +20,16 @@ func (k KAdmin) ListAllNamespaces(clientset *kubernetes.Clientset) (*v1.Namespac
 	}
 	return namespaces, nil
 }
+
+// GetNamespace retrieves a specific Namespace by name
+func (k KAdmin) GetNamespace(clientset *kubernetes.Clientset, name string) (*v1.Namespace, error) {
+	namespace, err := clientset.CoreV1().Namespaces().Get(
+		context.TODO(),
+		name,
+		metav1.GetOptions{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get namespace: %w", err)
+	}
+	return namespace, nil
+}
